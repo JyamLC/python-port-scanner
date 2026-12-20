@@ -1,9 +1,27 @@
 import socket
+import ipaddress
+
 
 # Input Target/Port range 
 target = input("Enter the target IP address: ")
-start_port = int(input("Enter the starting port number: "))
-end_port = int(input("Enter the ending port number: "))
+
+try:
+    # Validate the IP address
+    ipaddress.ip_address(target)
+except ValueError:
+    print("Invalid IP address. Please enter a valid IP address.")
+    exit()
+
+try:
+    start_port = int(input("Enter the starting port number: "))
+    end_port = int(input("Enter the ending port number: "))
+except ValueError:
+    print("Invalid port number. Please enter valid port numbers.")
+    exit()
+
+if start_port < 1 or end_port > 65535 or start_port > end_port:
+    print("Invalid port range. Please enter a valid range (1-65535).")
+    exit()
 
 print(f"\nScanning ports {start_port} to {end_port} on {target}...\n")
 
