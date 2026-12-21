@@ -37,6 +37,8 @@ def scan_port(target, port):
         # Set a timeout for the connection for it not to hang indefinitely
         s.settimeout(1)
 
+       
+
         # connect_ex returns 0 if the port is open, otherwise it returns an error code
         # Linux/Mac: 0 means open, 111 means closed, Windows: 0 means open, 10061 means 
         # closed
@@ -44,7 +46,16 @@ def scan_port(target, port):
 
         if result == 0:
             print(f"Port {port} is open")
-            open_ports.append(port)
+            # Send a simple HTTP request to get the banner
+            s.send(b"HEAD / HTTP/1.0\r\n\r\n")
+            # Receive the banner (up to 1024 bytes)
+            banner = s.recv(1024)
+            # Decode the banner to a string, ignoring any errors in decoding
+            text_data = banner.decode('utf-8', errors='ignore')
+            # Append the port and banner to the list of open ports
+            open_ports.append((port, text_data))
+            print(f"Banner for port {port}: {text_data}")
+        
         s.close()
 
         return open_ports
@@ -61,14 +72,18 @@ with ThreadPoolExecutor(max_workers=100) as executor:
 if not open_ports:
     print("No open ports found.")
 
+
 # Write the results to a file with the current date and time
 with open("open_ports.txt", "w") as f:
     f.write(f"Scan of {target} at {datetime.now()}\n")
-    for port in sorted(open_ports):
-        f.write(f"{port}\n")
+    # Write the open ports and their banners to the file
+    for port, banner in sorted(open_ports):
+        f.write(f"{port} {banner}\n")
     # If no ports were found, write a message to the file
     if not open_ports:
         f.write("No open ports found.\n")
+
+
 
 
 print("\nPort scanning completed.")
