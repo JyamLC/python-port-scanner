@@ -1,7 +1,7 @@
-from multiprocessing.pool import ThreadPool
 import socket
 import ipaddress
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 
 # Input Target/Port range 
@@ -27,6 +27,9 @@ if start_port < 1 or end_port > 65535 or start_port > end_port:
 
 print(f"\nScanning ports {start_port} to {end_port} on {target}...\n")
 
+# List to store open ports
+open_ports = []
+
 def scan_port(target, port):
 
         # Create a socket object
@@ -41,8 +44,10 @@ def scan_port(target, port):
 
         if result == 0:
             print(f"Port {port} is open")
-
+            open_ports.append(port)
         s.close()
+
+        return open_ports
 
 # Run up to 100 port checks at the same time
 # Most of the scan is waiting on timeouts, so overlapping the waits
@@ -53,5 +58,17 @@ with ThreadPoolExecutor(max_workers=100) as executor:
      for port in range (start_port, end_port + 1):
           executor.submit(scan_port, target, port)
 # leaving the "with" block will wait for all the workers to finish
+if not open_ports:
+    print("No open ports found.")
+
+# Write the results to a file with the current date and time
+with open("open_ports.txt", "w") as f:
+    f.write(f"Scan of {target} at {datetime.now()}\n")
+    for port in sorted(open_ports):
+        f.write(f"{port}\n")
+    # If no ports were found, write a message to the file
+    if not open_ports:
+        f.write("No open ports found.\n")
+
 
 print("\nPort scanning completed.")
