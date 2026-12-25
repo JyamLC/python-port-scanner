@@ -34,8 +34,8 @@ The scanner should report port 8000 as open.
 ## Next steps
 - [X] Take the target and port range as input
   <img width="941" height="208" alt="Screenshot_2026-12-20_09-18-47" src="https://github.com/user-attachments/assets/9f8f763e-61cb-455e-b6d7-f97fd0b3c537" />
-- [] Speed it up with threading
-- [] Grab services banners
+- [X] Speed it up with threading
+- [X] Grab services banners
 
 ## Disclaimer
 Only scan the systems you own or have permission to test.
